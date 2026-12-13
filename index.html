@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123c35">
+<title>Kelola Dompetku</title>
+<style>
+:root{--bg:#f3f7f5;--ink:#172b27;--muted:#71817c;--green:#176b55;--mint:#e2f3ec;--red:#c94d4d;--line:#e4ece8;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:linear-gradient(135deg,#123c35,#1b755b);color:white;padding:25px 18px 30px}
+.wrap{max-width:900px;margin:auto;padding:0 16px}header .wrap{padding:0 16px}
+.brand{font-size:13px;opacity:.8;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
+h1{font-size:27px;margin:5px 0 4px}header p{margin:0;color:#d7e9e2}
+main{margin:-16px auto 40px;position:relative}
+.card{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 5px 18px #183b2b0a}
+.balance{background:white;border-radius:18px;padding:20px;border:1px solid var(--line);box-shadow:0 8px 25px #123c3510}
+.balance small,.muted{color:var(--muted)}.amount{font-size:32px;font-weight:800;letter-spacing:-.04em;margin:5px 0 14px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:var(--bg);padding:12px;border-radius:12px}.stat span{display:block;color:var(--muted);font-size:12px}.stat b{font-size:17px}
+h2{font-size:17px;margin:0 0 14px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+label{display:block;font-size:13px;font-weight:650;margin:0 0 6px}
+input,select{width:100%;border:1px solid #d9e4df;border-radius:11px;padding:12px;background:#fff;color:var(--ink);font:inherit;outline:none}
+input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px #176b5518}
+.field{margin-bottom:12px}.btn{border:0;border-radius:11px;padding:12px 16px;font:inherit;font-weight:700;cursor:pointer;background:var(--green);color:white;touch-action:manipulation}.btn.secondary{background:var(--mint);color:var(--green)}.btn.danger{background:#fff0f0;color:var(--red);padding:7px 10px}.btn.full{width:100%}
+.period{display:flex;gap:8px}.period button{flex:1}.period button.active{background:var(--green);color:white}
+.transaction{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.transaction:last-child{border:0;padding-bottom:0}
+.dot{width:38px;height:38px;border-radius:12px;background:var(--mint);display:grid;place-items:center;font-size:18px}.dot.out{background:#fff0f0}
+.txinfo{flex:1;min-width:0}.txinfo b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.txinfo small{color:var(--muted)}
+.txamount{font-weight:750;white-space:nowrap}.income{color:var(--green)}.expense{color:var(--red)}
+.empty{text-align:center;color:var(--muted);padding:24px 8px}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.hidden{display:none!important}.setup{max-width:520px;margin:25px auto}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:5px 0 25px}
+@media(min-width:700px){.grid{display:grid;grid-template-columns:1.05fr .95fr;gap:14px}.grid .card{height:fit-content}.balance{padding:22px}.amount{font-size:38px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="brand">Keuangan pribadi</div><h1>Kelola Dompetku</h1><p>Catat uang masuk dan keluar dengan lebih teratur.</p></div></header>
+<main class="wrap">
+<section id="setup" class="card setup">
+<h2>Atur saldo awal</h2>
+<p class="muted">Masukkan jumlah uang yang kamu miliki sekarang, lalu pilih periode pengelolaan.</p>
+<form id="setupForm">
+<div class="field"><label for="initial">Nominal uang saat ini (Rp)</label><input id="initial" type="number" min="0" step="1000" placeholder="Contoh: 500000" required></div>
+<div class="field"><label>Periode pengelolaan</label><div class="period"><button type="button" class="btn secondary active" data-period="mingguan">Per Minggu</button><button type="button" class="btn secondary" data-period="bulanan">Per Bulan</button></div></div>
+<button class="btn full" type="submit">Mulai Kelola Uang</button>
+</form>
+</section>
+<section id="app" class="hidden">
+<div class="balance">
+<div class="topline"><small>Saldo saat ini</small><button type="button" id="editSetup" class="btn secondary">Ubah pengaturan</button></div>
+<div class="amount" id="balance">Rp0</div>
+<div class="stats"><div class="stat"><span>Total pemasukan periode ini</span><b class="income" id="income">Rp0</b></div><div class="stat"><span>Total pengeluaran periode ini</span><b class="expense" id="expense">Rp0</b></div></div>
+</div>
+<div class="grid" style="margin-top:14px">
+<section class="card">
+<h2>Tambah transaksi</h2>
+<form id="txForm">
+<div class="field"><label for="type">Jenis transaksi</label><select id="type"><option value="income">Pemasukan</option><option value="expense">Pengeluaran</option></select></div>
+<div class="field"><label for="description">Keterangan</label><input id="description" maxlength="60" placeholder="Contoh: Uang saku, makan" required></div>
+<div class="field"><label for="amount">Nominal (Rp)</label><input id="amount" type="number" min="1" step="1000" placeholder="Contoh: 20000" required></div>
+<div class="field"><label for="date">Tanggal</label><input id="date" type="date" required></div>
+<button class="btn full" type="submit">Simpan transaksi</button>
+</form>
+</section>
+<section class="card">
+<div class="topline"><h2 style="margin:0">Riwayat transaksi</h2><select id="filter" style="max-width:145px"><option value="current">Periode ini</option><option value="all">Semua</option></select></div>
+<div id="transactions"></div>
+</section>
+</div>
+</section>
+<footer>Data tersimpan di browser/perangkat ini. Hapus data browser dapat menghilangkan catatan.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const rupiah=n=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(n||0);
+function formatLocalDate(d){
+ const y=d.getFullYear();
+ const m=String(d.getMonth()+1).padStart(2,'0');
+ const day=String(d.getDate()).padStart(2,'0');
+ return `${y}-${m}-${day}`;
+}
+const today=()=>formatLocalDate(new Date());
+let state=JSON.parse(localStorage.getItem('kelolaDompetku')||'null');
+let chosenPeriod='mingguan';
+$('date').value=today();
+document.querySelectorAll('[data-period]').forEach(b=>b.addEventListener('click',()=>{
+ chosenPeriod=b.dataset.period;
+ document.querySelectorAll('[data-period]').forEach(x=>x.classList.toggle('active',x===b));
+}));
+function save(){
+ localStorage.setItem('kelolaDompetku',JSON.stringify(state));
+ render();
+}
+function weekStart(dateStr){
+ const [y,m,day]=dateStr.split('-').map(Number);
+ const d=new Date(y,(m||1)-1,day||1);
+ const offset=(d.getDay()+6)%7;
+ d.setDate(d.getDate()-offset);
+ return formatLocalDate(d);
+}
+function isCurrent(dateStr){
+ if(!dateStr)return false;
+ const now=today();
+ if(state.period==='bulanan')return dateStr.slice(0,7)===now.slice(0,7);
+ return weekStart(dateStr)===weekStart(now);
+}
+function totals(list){return list.reduce((a,t)=>{a[t.type]+=t.amount;return a},{income:0,expense:0})}
+function render(){
+ $('setup').classList.toggle('hidden',!!state);
+ $('app').classList.toggle('hidden',!state);
+ if(!state)return;
+ const all=Array.isArray(state.transactions)?state.transactions:[];
+ const current=all.filter(t=>isCurrent(t.date));
+ const sum=totals(current);
+ const balance=state.initial+totals(all).income-totals(all).expense;
+ $('balance').textContent=rupiah(balance);
+ $('income').textContent=rupiah(sum.income);
+ $('expense').textContent=rupiah(sum.expense);
+ const list=$('filter').value==='all'?all:current;
+ $('transactions').innerHTML='';
+ if(!list.length){$('transactions').innerHTML='<div class="empty">Belum ada transaksi.</div>';return}
+ [...list].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id).forEach(t=>{
+  const el=document.createElement('div');el.className='transaction';
+  const dot=document.createElement('div');dot.className='dot '+(t.type==='expense'?'out':'');dot.textContent=t.type==='income'?'↙':'↗';
+  const info=document.createElement('div');info.className='txinfo';
+  const title=document.createElement('b');title.textContent=t.description;
+  const date=document.createElement('small');date.textContent=new Date(t.date+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});
+  info.append(title,date);
+  const amt=document.createElement('div');amt.className='txamount '+(t.type==='income'?'income':'expense');amt.textContent=(t.type==='income'?'+':'−')+rupiah(t.amount);
+  const del=document.createElement('button');del.type='button';del.className='btn danger';del.textContent='Hapus';del.setAttribute('aria-label','Hapus transaksi');
+  del.addEventListener('click',()=>{if(confirm('Hapus transaksi ini?')){state.transactions=all.filter(x=>x.id!==t.id);save()}});
+  el.append(dot,info,amt,del);$('transactions').append(el);
+ });
+}
+$('setupForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const n=Number($('initial').value);
+ if(!Number.isFinite(n)||n<0)return;
+ state={initial:n,period:chosenPeriod,transactions:[]};
+ save();
+});
+$('txForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const amount=Number($('amount').value);
+ if(!Number.isFinite(amount)||amount<=0)return;
+ if(!Array.isArray(state.transactions))state.transactions=[];
+ state.transactions.push({id:Date.now(),type:$('type').value,description:$('description').value.trim(),amount,date:$('date').value||today()});
+ $('txForm').reset();
+ $('date').value=today();
+ save();
+});
+$('filter').addEventListener('change',render);
+$('editSetup').addEventListener('click',()=>{
+ const n=prompt('Masukkan saldo awal baru (Rp):',state.initial);
+ if(n===null)return;
+ const value=Number(String(n).replace(/[^0-9.-]/g,''));
+ if(Number.isFinite(value)&&value>=0){
+  state.initial=value;
+  const p=prompt('Periode pengelolaan: ketik "mingguan" atau "bulanan".',state.period);
+  if(p!==null){
+   const clean=p.trim().toLowerCase();
+   if(clean==='mingguan'||clean==='bulanan')state.period=clean;
+  }
+  save();
+ }
+});
+render();
+</script>
+</body></html>
+                                                      
