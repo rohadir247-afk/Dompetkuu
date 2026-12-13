@@ -19,7 +19,7 @@ main{margin:-16px auto 40px;position:relative}
 .card{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 5px 18px #183b2b0a}
 .balance{background:white;border-radius:18px;padding:20px;border:1px solid var(--line);box-shadow:0 8px 25px #123c3510}
 .balance small,.muted{color:var(--muted)}
-.amount{font-size:32px;font-weight:800;letter-spacing:-.04em;margin:5px 0 14px;transition:transform .25s cubic-bezier(.22,1,.36,1)}
+.amount{font-size:32px;font-weight:800;letter-spacing:-.04em;margin:5px 0 14px;transition:transform .24s cubic-bezier(.22,1,.36,1)}
 .amount.bump{transform:scale(1.03)}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .stat{background:var(--bg);padding:12px;border-radius:12px}
@@ -33,73 +33,37 @@ input,select{width:100%;border:1px solid #d9e4df;border-radius:11px;padding:12px
 input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px #176b5518}
 .field{margin-bottom:12px}
 
-/* Animasi tombol saat diketuk & transisi */
 .btn{
   position:relative;overflow:hidden;border:0;border-radius:11px;padding:12px 16px;
   font:inherit;font-weight:700;cursor:pointer;background:var(--green);color:white;
   touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent;
-  transition:transform .16s cubic-bezier(.22,1,.36,1),background-color .22s ease,color .22s ease,box-shadow .22s ease
+  transition:transform .15s cubic-bezier(.22,1,.36,1),background-color .2s ease,color .2s ease,box-shadow .2s ease
 }
-.btn:active,.btn.tap{transform:scale(.95)}
+.btn:active,.btn.tap{transform:scale(.96)}
 .btn.secondary{background:var(--mint);color:var(--green)}
 .btn.danger{background:#fff0f0;color:var(--red);padding:7px 10px}
 .btn.full{width:100%}
 .ripple{
   position:absolute;border-radius:50%;transform:scale(0);
   background:rgba(255,255,255,.35);pointer-events:none;
-  animation:rippleAnim .52s cubic-bezier(.22,1,.36,1) forwards
+  animation:rippleAnim .48s cubic-bezier(.22,1,.36,1) forwards
 }
 .btn.secondary .ripple{background:rgba(23,107,85,.2)}
 .btn.danger .ripple{background:rgba(201,77,77,.2)}
-@keyframes rippleAnim{
-  to{transform:scale(3.4);opacity:0}
-}
+@keyframes rippleAnim{to{transform:scale(3.2);opacity:0}}
 
 .period{display:flex;gap:8px}
 .period button{flex:1}
 .period button.active{background:var(--green);color:white;box-shadow:0 4px 12px #176b5528}
 
-/* Tab navigasi bagian di mobile */
-.tabs{display:flex;gap:8px;background:var(--white);padding:6px;border-radius:14px;border:1px solid var(--line);margin-top:14px;box-shadow:0 4px 14px #183b2b08}
-.tab-btn{flex:1;background:transparent;color:var(--muted);padding:10px 12px;border-radius:10px;font-weight:700}
-.tab-btn.active{background:var(--mint);color:var(--green)}
-
-/* Animasi masuk dan keluar antar bagian/tampilan */
-.view-panel{
-  transition:opacity .28s cubic-bezier(.22,1,.36,1),transform .28s cubic-bezier(.22,1,.36,1)
-}
-.view-enter{
-  animation:panelEnter .34s cubic-bezier(.22,1,.36,1) both
-}
-.view-leave{
-  opacity:0;
-  transform:translateY(10px) scale(.985);
-  pointer-events:none
-}
-@keyframes panelEnter{
-  from{opacity:0;transform:translateY(14px) scale(.985)}
-  to{opacity:1;transform:translateY(0) scale(1)}
-}
-
-/* Animasi masuk & keluar item riwayat/tabel */
 .transaction{
   display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);
-  animation:itemIn .32s cubic-bezier(.22,1,.36,1) both;
-  transition:opacity .26s ease,transform .26s ease,max-height .28s ease,padding .28s ease
+  animation:itemIn .28s cubic-bezier(.22,1,.36,1) both;
+  transition:opacity .24s ease,transform .24s ease
 }
 .transaction:last-child{border:0;padding-bottom:0}
-.transaction.removing{
-  opacity:0;
-  transform:translateX(24px);
-  max-height:0!important;
-  padding-top:0;
-  padding-bottom:0;
-  overflow:hidden
-}
-@keyframes itemIn{
-  from{opacity:0;transform:translateY(10px)}
-  to{opacity:1;transform:translateY(0)}
-}
+.transaction.removing{opacity:0;transform:translateX(20px)}
+@keyframes itemIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 
 .dot{width:38px;height:38px;border-radius:12px;background:var(--mint);display:grid;place-items:center;font-size:18px;flex-shrink:0}
 .dot.out{background:#fff0f0}
@@ -109,42 +73,41 @@ input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px #176b551
 .txamount{font-weight:750;white-space:nowrap}
 .income{color:var(--green)}
 .expense{color:var(--red)}
-.empty{text-align:center;color:var(--muted);padding:24px 8px;animation:itemIn .28s ease both}
+.empty{text-align:center;color:var(--muted);padding:24px 8px}
 .topline{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
 .hidden{display:none!important}
 .setup{max-width:520px;margin:25px auto}
 
-/* Modal Ubah Pengaturan beranimasi */
+/* Modal Ubah Pengaturan agar tombol di HP responsif & tidak terblokir */
 .modal-backdrop{
   position:fixed;inset:0;background:rgba(18,60,53,.42);backdrop-filter:blur(2px);
-  display:grid;place-items:center;padding:16px;z-index:50;
-  opacity:0;pointer-events:none;transition:opacity .24s ease
+  display:grid;place-items:center;padding:16px;z-index:100;
+  opacity:0;pointer-events:none;transition:opacity .22s ease
 }
 .modal-backdrop.open{opacity:1;pointer-events:auto}
 .modal-card{
   width:100%;max-width:420px;background:var(--white);border-radius:20px;padding:20px;
   border:1px solid var(--line);box-shadow:0 18px 40px rgba(18,60,53,.22);
-  transform:translateY(18px) scale(.96);transition:transform .26s cubic-bezier(.22,1,.36,1)
+  transform:translateY(16px) scale(.97);transition:transform .24s cubic-bezier(.22,1,.36,1)
 }
 .modal-backdrop.open .modal-card{transform:translateY(0) scale(1)}
 
+.panel-anim{animation:panelIn .3s cubic-bezier(.22,1,.36,1) both}
+@keyframes panelIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
 footer{text-align:center;color:var(--muted);font-size:12px;padding:5px 0 25px}
 @media(min-width:700px){
-  .tabs{display:none}
-  .grid{display:grid;grid-template-columns:1.05fr .95fr;gap:14px;margin-top:14px}
-  .grid .card{height:fit-content;display:block!important;opacity:1!important;transform:none!important}
+  .grid{display:grid;grid-template-columns:1.05fr .95fr;gap:14px}
+  .grid .card{height:fit-content}
   .balance{padding:22px}
   .amount{font-size:38px}
-}
-@media(max-width:699px){
-  .grid{margin-top:12px}
 }
 </style>
 </head>
 <body>
 <header><div class="wrap"><div class="brand">Keuangan pribadi</div><h1>Kelola Dompetku</h1><p>Catat uang masuk dan keluar dengan lebih teratur.</p></div></header>
 <main class="wrap">
-<section id="setup" class="card setup view-panel">
+<section id="setup" class="card setup panel-anim">
 <h2>Atur saldo awal</h2>
 <p class="muted">Masukkan jumlah uang yang kamu miliki sekarang, lalu pilih periode pengelolaan.</p>
 <form id="setupForm">
@@ -154,20 +117,15 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:5px 0 25px}
 </form>
 </section>
 
-<section id="app" class="hidden view-panel">
+<section id="app" class="hidden panel-anim">
 <div class="balance">
-<div class="topline"><small id="periodBadge">Saldo saat ini</small><button type="button" id="editSetup" class="btn secondary">Ubah pengaturan</button></div>
+<div class="topline"><small id="periodLabel">Saldo saat ini</small><button type="button" id="editSetup" class="btn secondary">Ubah pengaturan</button></div>
 <div class="amount" id="balance">Rp0</div>
 <div class="stats"><div class="stat"><span>Total pemasukan periode ini</span><b class="income" id="income">Rp0</b></div><div class="stat"><span>Total pengeluaran periode ini</span><b class="expense" id="expense">Rp0</b></div></div>
 </div>
 
-<nav class="tabs" aria-label="Navigasi bagian">
-  <button type="button" class="btn tab-btn active" data-tab="formPanel">Tambah Transaksi</button>
-  <button type="button" class="btn tab-btn" data-tab="historyPanel">Riwayat & Tabel</button>
-</nav>
-
-<div class="grid">
-<section id="formPanel" class="card view-panel view-enter">
+<div class="grid" style="margin-top:14px">
+<section class="card">
 <h2>Tambah transaksi</h2>
 <form id="txForm">
 <div class="field"><label for="type">Jenis transaksi</label><select id="type"><option value="income">Pemasukan</option><option value="expense">Pengeluaran</option></select></div>
@@ -178,7 +136,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:5px 0 25px}
 </form>
 </section>
 
-<section id="historyPanel" class="card view-panel hidden">
+<section class="card">
 <div class="topline"><h2 style="margin:0">Riwayat transaksi</h2><select id="filter" style="max-width:145px"><option value="current">Periode ini</option><option value="all">Semua</option></select></div>
 <div id="transactions"></div>
 </section>
@@ -213,13 +171,12 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:5px 0 25px}
 const $=id=>document.getElementById(id);
 const rupiah=n=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(n||0);
 
-/* Format angka ribuan otomatis (1000 -> 1.000) saat mengetik */
 function formatThousands(val){
   const digits=String(val||'').replace(/\D/g,'');
   if(!digits)return '';
   return digits.replace(/\B(?=(\d{3})+(?!\d))/g,'.');
 }
-function parseFormattedNumber(val){
+function parseNumber(val){
   const digits=String(val||'').replace(/\D/g,'');
   return digits?Number(digits):NaN;
 }
@@ -240,12 +197,11 @@ function bindCurrencyInput(inputEl){
 }
 [$('initial'),$('amount'),$('editInitial')].forEach(bindCurrencyInput);
 
-/* Efek animasi ketuk & ripple pada semua tombol */
 document.addEventListener('pointerdown',e=>{
   const btn=e.target.closest('.btn');
   if(!btn)return;
   btn.classList.add('tap');
-  setTimeout(()=>btn.classList.remove('tap'),170);
+  setTimeout(()=>btn.classList.remove('tap'),160);
   const rect=btn.getBoundingClientRect();
   const size=Math.max(rect.width,rect.height);
   const ripple=document.createElement('span');
@@ -264,70 +220,33 @@ function formatLocalDate(d){
   return `${y}-${m}-${day}`;
 }
 const today=()=>formatLocalDate(new Date());
-let state=JSON.parse(localStorage.getItem('kelolaDompetku')||'null');
+
+let state=null;
+try{
+  state=JSON.parse(localStorage.getItem('kelolaDompetku')||'null');
+}catch(err){
+  state=null;
+}
+
 let chosenPeriod='mingguan';
-let editChosenPeriod='mingguan';
-let activeTab='formPanel';
+let editPeriod='mingguan';
 $('date').value=today();
 
-/* Pilihan periode pada form awal */
 document.querySelectorAll('[data-period]').forEach(b=>b.addEventListener('click',()=>{
   chosenPeriod=b.dataset.period;
   document.querySelectorAll('[data-period]').forEach(x=>x.classList.toggle('active',x===b));
 }));
 
-/* Pilihan periode pada modal ubah pengaturan */
-function syncEditPeriodButtons(period){
-  editChosenPeriod=period;
+function syncEditPeriod(period){
+  editPeriod=period;
   document.querySelectorAll('[data-edit-period]').forEach(x=>x.classList.toggle('active',x.dataset.editPeriod===period));
 }
 document.querySelectorAll('[data-edit-period]').forEach(b=>b.addEventListener('click',()=>{
-  syncEditPeriodButtons(b.dataset.editPeriod);
+  syncEditPeriod(b.dataset.editPeriod);
 }));
 
-/* Transisi animasi masuk & keluar antar tab/bagian (Form <-> Riwayat/Tabel) */
-function switchTab(targetId){
-  if(targetId===activeTab)return;
-  const currentEl=$(activeTab);
-  const nextEl=$(targetId);
-  activeTab=targetId;
-  document.querySelectorAll('[data-tab]').forEach(t=>t.classList.toggle('active',t.dataset.tab===targetId));
-  if(window.innerWidth>=700)return;
-  currentEl.classList.remove('view-enter');
-  currentEl.classList.add('view-leave');
-  setTimeout(()=>{
-    currentEl.classList.add('hidden');
-    currentEl.classList.remove('view-leave');
-    nextEl.classList.remove('hidden','view-leave');
-    nextEl.classList.add('view-enter');
-  },210);
-}
-document.querySelectorAll('[data-tab]').forEach(btn=>{
-  btn.addEventListener('click',()=>switchTab(btn.dataset.tab));
-});
-
-/* Transisi animasi masuk & keluar antara layar Setup dan Aplikasi Utama */
-function transitionScreen(showApp){
-  const setupEl=$('setup');
-  const appEl=$('app');
-  if(showApp&&!setupEl.classList.contains('hidden')){
-    setupEl.classList.add('view-leave');
-    setTimeout(()=>{
-      setupEl.classList.add('hidden');
-      setupEl.classList.remove('view-leave');
-      appEl.classList.remove('hidden');
-      appEl.classList.add('view-enter');
-    },220);
-  }else{
-    setupEl.classList.toggle('hidden',showApp);
-    appEl.classList.toggle('hidden',!showApp);
-    if(showApp)appEl.classList.add('view-enter');
-  }
-}
-
-function save(animateSwitch=false){
-  localStorage.setItem('kelolaDompetku',JSON.stringify(state));
-  if(animateSwitch)transitionScreen(true);
+function save(){
+  try{localStorage.setItem('kelolaDompetku',JSON.stringify(state));}catch(err){}
   render();
 }
 function weekStart(dateStr){
@@ -346,21 +265,16 @@ function isCurrent(dateStr){
 function totals(list){return list.reduce((a,t)=>{a[t.type]+=t.amount;return a},{income:0,expense:0})}
 
 function render(){
-  if(!state){
-    transitionScreen(false);
-    return;
-  }
-  if($('setup').classList.contains('hidden')&&$('app').classList.contains('hidden')){
-    transitionScreen(true);
-  }else if(!$('setup').classList.contains('view-leave')){
-    $('setup').classList.add('hidden');
-    $('app').classList.remove('hidden');
-  }
+  $('setup').classList.toggle('hidden',!!state);
+  $('app').classList.toggle('hidden',!state);
+  if(!state)return;
+
   const all=Array.isArray(state.transactions)?state.transactions:[];
   const current=all.filter(t=>isCurrent(t.date));
   const sum=totals(current);
   const balance=state.initial+totals(all).income-totals(all).expense;
-  $('periodBadge').textContent='Saldo saat ini ('+(state.period==='bulanan'?'Per Bulan':'Per Minggu')+')';
+
+  $('periodLabel').textContent='Saldo saat ini ('+(state.period==='bulanan'?'Per Bulan':'Per Minggu')+')';
   $('balance').textContent=rupiah(balance);
   $('balance').classList.remove('bump');
   void $('balance').offsetWidth;
@@ -370,11 +284,14 @@ function render(){
 
   const list=$('filter').value==='all'?all:current;
   $('transactions').innerHTML='';
-  if(!list.length){$('transactions').innerHTML='<div class="empty">Belum ada transaksi.</div>';return}
+  if(!list.length){
+    $('transactions').innerHTML='<div class="empty">Belum ada transaksi.</div>';
+    return;
+  }
   [...list].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id).forEach((t,idx)=>{
     const el=document.createElement('div');
     el.className='transaction';
-    el.style.animationDelay=Math.min(idx*35,240)+'ms';
+    el.style.animationDelay=Math.min(idx*30,210)+'ms';
     const dot=document.createElement('div');dot.className='dot '+(t.type==='expense'?'out':'');dot.textContent=t.type==='income'?'↙':'↗';
     const info=document.createElement('div');info.className='txinfo';
     const title=document.createElement('b');title.textContent=t.description;
@@ -388,7 +305,7 @@ function render(){
         setTimeout(()=>{
           state.transactions=all.filter(x=>x.id!==t.id);
           save();
-        },250);
+        },220);
       }
     });
     el.append(dot,info,amt,del);
@@ -398,30 +315,28 @@ function render(){
 
 $('setupForm').addEventListener('submit',e=>{
   e.preventDefault();
-  const n=parseFormattedNumber($('initial').value);
+  const n=parseNumber($('initial').value);
   if(!Number.isFinite(n)||n<0)return;
   state={initial:n,period:chosenPeriod,transactions:[]};
-  save(true);
+  save();
 });
 
 $('txForm').addEventListener('submit',e=>{
   e.preventDefault();
-  const amount=parseFormattedNumber($('amount').value);
+  const amount=parseNumber($('amount').value);
   if(!Number.isFinite(amount)||amount<=0)return;
   if(!Array.isArray(state.transactions))state.transactions=[];
   state.transactions.push({id:Date.now(),type:$('type').value,description:$('description').value.trim(),amount,date:$('date').value||today()});
   $('txForm').reset();
   $('date').value=today();
   save();
-  if(window.innerWidth<700)switchTab('historyPanel');
 });
 
 $('filter').addEventListener('change',render);
 
-/* Buka & tutup Modal Ubah Pengaturan */
 $('editSetup').addEventListener('click',()=>{
   $('editInitial').value=formatThousands(state.initial);
-  syncEditPeriodButtons(state.period||'mingguan');
+  syncEditPeriod(state.period||'mingguan');
   $('settingsModal').classList.add('open');
 });
 $('closeModal').addEventListener('click',()=>$('settingsModal').classList.remove('open'));
@@ -430,10 +345,10 @@ $('settingsModal').addEventListener('click',e=>{
 });
 $('editForm').addEventListener('submit',e=>{
   e.preventDefault();
-  const value=parseFormattedNumber($('editInitial').value);
+  const value=parseNumber($('editInitial').value);
   if(!Number.isFinite(value)||value<0)return;
   state.initial=value;
-  state.period=editChosenPeriod;
+  state.period=editPeriod;
   $('settingsModal').classList.remove('open');
   save();
 });
@@ -441,4 +356,3 @@ $('editForm').addEventListener('submit',e=>{
 render();
 </script>
 </body></html>
-                                                      
