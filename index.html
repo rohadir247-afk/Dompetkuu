@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123c35">
+<title>Kelola Dompetku</title>
+<style>
+:root{--bg:#f3f7f5;--ink:#172b27;--muted:#71817c;--green:#176b55;--mint:#e2f3ec;--red:#c94d4d;--red-bg:#fff0f0;--amber:#b4690e;--amber-bg:#fff8eb;--line:#e4ece8;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:hidden}
+header{background:linear-gradient(135deg,#123c35,#1b755b);color:white;padding:25px 18px 30px}
+.wrap{max-width:900px;margin:auto;padding:0 16px}
+header .wrap{padding:0 16px}
+.brand{font-size:13px;opacity:.8;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
+h1{font-size:27px;margin:5px 0 4px}
+header p{margin:0;color:#d7e9e2}
+main{margin:-16px auto 40px;position:relative}
+.card{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 5px 18px #183b2b0a}
+.balance{background:white;border-radius:18px;padding:20px;border:1px solid var(--line);box-shadow:0 8px 25px #123c3510}
+.balance small,.muted{color:var(--muted)}
+.amount{font-size:32px;font-weight:800;letter-spacing:-.04em;margin:5px 0 14px;transition:transform .24s cubic-bezier(.22,1,.36,1)}
+.amount.bump{transform:scale(1.03)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--bg);padding:12px;border-radius:12px}
+.stat span{display:block;color:var(--muted);font-size:12px}
+.stat b{font-size:17px}
+h2{font-size:17px;margin:0 0 14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1}
+label{display:block;font-size:13px;font-weight:650;margin:0 0 6px}
+input,select{width:100%;border:1px solid #d9e4df;border-radius:11px;padding:12px;background:#fff;color:var(--ink);font:inherit;outline:none;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px #176b5518}
+.field{margin-bottom:12px}
+
+.btn{
+  position:relative;overflow:hidden;border:0;border-radius:11px;padding:12px 16px;
+  font:inherit;font-weight:700;cursor:pointer;background:var(--green);color:white;
+  touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent;
+  transition:transform .15s cubic-bezier(.22,1,.36,1),background-color .2s ease,color .2s ease,box-shadow .2s ease
+}
+.btn:active,.btn.tap{transform:scale(.96)}
+.btn.secondary{background:var(--mint);color:var(--green)}
+.btn.danger{background:var(--red-bg);color:var(--red);padding:7px 10px}
+.btn.full{width:100%}
+.ripple{
+  position:absolute;border-radius:50%;transform:scale(0);
+  background:rgba(255,255,255,.35);pointer-events:none;
+  animation:rippleAnim .48s cubic-bezier(.22,1,.36,1) forwards
+}
+.btn.secondary .ripple{background:rgba(23,107,85,.2)}
+.btn.danger .ripple{background:rgba(201,77,77,.2)}
+@keyframes rippleAnim{to{transform:scale(3.2);opacity:0}}
+
+.period{display:flex;gap:8px}
+.period button{flex:1}
+.period button.active{background:var(--green);color:white;box-shadow:0 4px 12px #176b5528}
+
+/* Tombol pilihan Pemasukan / Pengeluaran dengan animasi */
+.tx-type-group{display:flex;gap:8px}
+.tx-type-group button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px}
+.tx-type-group button[data-tx-type="income"].active{
+  background:var(--green);color:white;box-shadow:0 4px 12px #176b5528
+}
+.tx-type-group button[data-tx-type="expense"]{
+  background:var(--red-bg);color:var(--red)
+}
+.tx-type-group button[data-tx-type="expense"].active{
+  background:var(--red);color:white;box-shadow:0 4px 12px #c94d4d2e
+}
+
+/* Kartu Diagram & Saran Keuangan */
+.chart-card{margin-top:14px}
+.chart-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:10px}
+.legend-item{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+.legend-dot{width:10px;height:10px;border-radius:50%}
+.chart-wrap{width:100%;overflow:hidden;background:var(--bg);border-radius:14px;padding:12px 10px 6px;border:1px solid var(--line)}
+.chart-wrap svg{width:100%;height:175px;display:block}
+.trend-badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.badge{font-size:12px;font-weight:650;padding:5px 10px;border-radius:999px;background:var(--bg);color:var(--ink)}
+.badge.up-good,.badge.down-good{background:var(--mint);color:var(--green)}
+.badge.up-bad,.badge.down-bad{background:var(--red-bg);color:var(--red)}
+
+/* Kotak Saran Pengeluaran */
+.advice-box{
+  margin-top:12px;padding:13px 14px;border-radius:14px;border:1px solid var(--line);
+  background:var(--mint);color:var(--ink);transition:all .28s ease;
+  animation:panelIn .3s cubic-bezier(.22,1,.36,1) both
+}
+.advice-box.warn{background:var(--amber-bg);border-color:#f3d49b}
+.advice-box.danger{background:#fff1f1;border-color:#f5c2c2}
+.advice-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.advice-title{font-weight:750;font-size:14px;color:var(--green)}
+.advice-box.warn .advice-title{color:var(--amber)}
+.advice-box.danger .advice-title{color:var(--red)}
+.advice-pct{font-size:12px;font-weight:750;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.75)}
+.advice-text{margin:0;font-size:13.5px;line-height:1.45}
+.advice-tips{margin:8px 0 0;padding-left:18px;font-size:13px;color:var(--ink)}
+.advice-tips li{margin-bottom:3px}
+
+/* Animasi item riwayat masuk & keluar (hapus) */
+.transaction{
+  display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);
+  max-height:140px;overflow:hidden;
+  animation:itemIn .28s cubic-bezier(.22,1,.36,1) both;
+  transition:opacity .26s ease,transform .26s cubic-bezier(.22,1,.36,1),max-height .28s ease,padding .28s ease,border-color .2s ease
+}
+.transaction:last-child{border:0;padding-bottom:0}
+.transaction.removing{
+  opacity:0;
+  transform:translateX(26px) scale(.97);
+  max-height:0;
+  padding-top:0;
+  padding-bottom:0;
+  border-color:transparent
+}
+@keyframes itemIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+.dot{width:38px;height:38px;border-radius:12px;background:var(--mint);display:grid;place-items:center;font-size:18px;flex-shrink:0}
+.dot.out{background:var(--red-bg)}
+.txinfo{flex:1;min-width:0}
+.txinfo b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.txinfo small{color:var(--muted)}
+.txamount{font-weight:750;white-space:nowrap}
+.income{color:var(--green)}
+.expense{color:var(--red)}
+.empty{text-align:center;color:var(--muted);padding:24px 8px;animation:panelIn .25s ease both}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.hidden{display:none!important}
+.setup{max-width:520px;margin:25px auto}
+
+/* Modal Umum (Ubah Pengaturan & Konfirmasi Hapus Riwayat) */
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(18,60,53,.42);backdrop-filter:blur(2px);
+  display:grid;place-items:center;padding:16px;z-index:100;
+  opacity:0;pointer-events:none;transition:opacity .22s ease
+}
+.modal-backdrop.open{opacity:1;pointer-events:auto}
+.modal-card{
+  width:100%;max-width:420px;background:var(--white);border-radius:20px;padding:20px;
+  border:1px solid var(--line);box-shadow:0 18px 40px rgba(18,60,53,.22);
+  transform:translateY(16px) scale(.97);transition:transform .24s cubic-bezier(.22,1,.36,1)
+}
+.modal-backdrop.open .modal-card{transform:translateY(0) scale(1)}
+
+.panel-anim{animation:panelIn .3s cubic-bezier(.22,1,.36,1) both}
+@keyframes panelIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+footer{text-align:center;color:var(--muted);font-size:12px;padding:5px 0 25px}
+@media(min-width:700px){
+  .grid{display:grid;grid-template-columns:1.05fr .95fr;gap:14px}
+  .grid .card{height:fit-content}
+  .balance{padding:22px}
+  .amount{font-size:38px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="brand">Keuangan pribadi</div><h1>Kelola Dompetku</h1><p>Catat uang masuk dan keluar dengan lebih teratur.</p></div></header>
+<main class="wrap">
+<section id="setup" class="card setup panel-anim">
+<h2>Atur saldo awal</h2>
+<p class="muted">Masukkan jumlah uang yang kamu miliki sekarang, lalu pilih periode pengelolaan.</p>
+<form id="setupForm">
+<div class="field"><label for="initial">Nominal uang saat ini (Rp)</label><input id="initial" type="text" inputmode="numeric" autocomplete="off" placeholder="Contoh: 500.000" required></div>
+<div class="field"><label>Periode pengelolaan</label><div class="period"><button type="button" class="btn secondary active" data-period="mingguan">Per Minggu</button><button type="button" class="btn secondary" data-period="bulanan">Per Bulan</button></div></div>
+<button class="btn full" type="submit">Mulai Kelola Uang</button>
+</form>
+</section>
+
+<section id="app" class="hidden panel-anim">
+<div class="balance">
+<div class="topline"><small id="periodLabel">Saldo saat ini</small><button type="button" id="editSetup" class="btn secondary">Ubah pengaturan</button></div>
+<div class="amount" id="balance">Rp0</div>
+<div class="stats"><div class="stat"><span>Total pemasukan periode ini</span><b class="income" id="income">Rp0</b></div><div class="stat"><span>Total pengeluaran periode ini</span><b class="expense" id="expense">Rp0</b></div></div>
+</div>
+
+<!-- Diagram Tren Pemasukan & Pengeluaran + Saran Hemat -->
+<section class="card chart-card">
+  <div class="topline" style="margin-bottom:8px">
+    <h2 style="margin:0">Diagram Arus Keuangan</h2>
+    <small class="muted" id="chartSubtitle">7 hari terakhir</small>
+  </div>
+  <div class="chart-legend">
+    <span class="legend-item"><span class="legend-dot" style="background:#176b55"></span>Pemasukan</span>
+    <span class="legend-item"><span class="legend-dot" style="background:#c94d4d"></span>Pengeluaran</span>
+  </div>
+  <div class="chart-wrap">
+    <svg id="trendChart" viewBox="0 0 600 185" preserveAspectRatio="none" aria-label="Diagram pemasukan dan pengeluaran"></svg>
+  </div>
+  <div class="trend-badges" id="trendBadges"></div>
+  <div id="adviceBox" class="advice-box"></div>
+</section>
+
+<div class="grid" style="margin-top:14px">
+<section class="card">
+<h2>Tambah transaksi</h2>
+<form id="txForm">
+<div class="field">
+  <label>Jenis transaksi</label>
+  <input type="hidden" id="type" value="income">
+  <div class="tx-type-group">
+    <button type="button" class="btn secondary active" data-tx-type="income">↙ Pemasukan</button>
+    <button type="button" class="btn danger" data-tx-type="expense">↗ Pengeluaran</button>
+  </div>
+</div>
+<div class="field"><label for="description">Keterangan</label><input id="description" maxlength="60" placeholder="Contoh: Uang saku, makan" required></div>
+<div class="field"><label for="amount">Nominal (Rp)</label><input id="amount" type="text" inputmode="numeric" autocomplete="off" placeholder="Contoh: 20.000" required></div>
+<div class="field"><label for="date">Tanggal</label><input id="date" type="date" required></div>
+<button class="btn full" type="submit">Simpan transaksi</button>
+</form>
+</section>
+
+<section class="card">
+<div class="topline">
+  <h2 style="margin:0">Riwayat transaksi</h2>
+  <div style="display:flex;gap:8px;align-items:center">
+    <select id="filter" style="max-width:130px;padding:8px 10px"><option value="current">Periode ini</option><option value="all">Semua</option></select>
+    <button type="button" id="clearHistoryBtn" class="btn danger" style="padding:8px 10px;white-space:nowrap">Hapus semua</button>
+  </div>
+</div>
+<div id="transactions"></div>
+</section>
+</div>
+</section>
+
+<footer>Data tersimpan di browser/perangkat ini. Hapus data browser dapat menghilangkan catatan.</footer>
+</main>
+
+<!-- Modal Ubah Pengaturan -->
+<div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-card">
+    <div class="topline" style="margin-bottom:8px">
+      <h2 id="modalTitle" style="margin:0">Ubah pengaturan</h2>
+      <button type="button" id="closeModal" class="btn secondary" style="padding:6px 11px">Tutup</button>
+    </div>
+    <form id="editForm">
+      <div class="field"><label for="editInitial">Saldo awal baru (Rp)</label><input id="editInitial" type="text" inputmode="numeric" autocomplete="off" placeholder="Contoh: 500.000" required></div>
+      <div class="field">
+        <label>Periode pengelolaan</label>
+        <div class="period">
+          <button type="button" class="btn secondary" data-edit-period="mingguan">Per Minggu</button>
+          <button type="button" class="btn secondary" data-edit-period="bulanan">Per Bulan</button>
+        </div>
+      </div>
+      <button class="btn full" type="submit">Simpan perubahan</button>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Konfirmasi Hapus Riwayat (animasi masuk & keluar sama) -->
+<div id="deleteModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+  <div class="modal-card">
+    <div class="topline" style="margin-bottom:6px">
+      <h2 id="deleteModalTitle" style="margin:0">Hapus riwayat transaksi?</h2>
+      <button type="button" id="closeDeleteModal" class="btn secondary" style="padding:6px 11px">Batal</button>
+    </div>
+    <p id="deleteModalText" class="muted" style="margin:6px 0 16px">Transaksi yang dihapus tidak dapat dikembalikan.</p>
+    <div class="row">
+      <button type="button" id="cancelDeleteBtn" class="btn secondary">Batal</button>
+      <button type="button" id="confirmDeleteBtn" class="btn" style="background:var(--red);color:#fff">Ya, Hapus</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const rupiah=n=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(n||0);
+
+function formatThousands(val){
+  const digits=String(val||'').replace(/\D/g,'');
+  if(!digits)return '';
+  return digits.replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+}
+function parseNumber(val){
+  const digits=String(val||'').replace(/\D/g,'');
+  return digits?Number(digits):NaN;
+}
+function bindCurrencyInput(inputEl){
+  inputEl.addEventListener('input',()=>{
+    const raw=inputEl.value;
+    const cursor=inputEl.selectionStart||raw.length;
+    const digitsBefore=raw.slice(0,cursor).replace(/\D/g,'').length;
+    const formatted=formatThousands(raw);
+    inputEl.value=formatted;
+    let pos=0,seen=0;
+    while(pos<formatted.length&&seen<digitsBefore){
+      if(/\d/.test(formatted[pos]))seen++;
+      pos++;
+    }
+    inputEl.setSelectionRange(pos,pos);
+  });
+}
+[$('initial'),$('amount'),$('editInitial')].forEach(bindCurrencyInput);
+
+document.addEventListener('pointerdown',e=>{
+  const btn=e.target.closest('.btn');
+  if(!btn)return;
+  btn.classList.add('tap');
+  setTimeout(()=>btn.classList.remove('tap'),160);
+  const rect=btn.getBoundingClientRect();
+  const size=Math.max(rect.width,rect.height);
+  const ripple=document.createElement('span');
+  ripple.className='ripple';
+  ripple.style.width=ripple.style.height=size+'px';
+  ripple.style.left=(e.clientX-rect.left-size/2)+'px';
+  ripple.style.top=(e.clientY-rect.top-size/2)+'px';
+  btn.appendChild(ripple);
+  ripple.addEventListener('animationend',()=>ripple.remove());
+});
+
+function formatLocalDate(d){
+  const y=d.getFullYear();
+  const m=String(d.getMonth()+1).padStart(2,'0');
+  const day=String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${day}`;
+}
+const today=()=>formatLocalDate(new Date());
+
+let state=null;
+try{
+  state=JSON.parse(localStorage.getItem('kelolaDompetku')||'null');
+}catch(err){
+  state=null;
+}
+
+let chosenPeriod='mingguan';
+let editPeriod='mingguan';
+let pendingDeleteAction=null;
+$('date').value=today();
+
+/* Pilihan Periode Awal */
+document.querySelectorAll('[data-period]').forEach(b=>b.addEventListener('click',()=>{
+  chosenPeriod=b.dataset.period;
+  document.querySelectorAll('[data-period]').forEach(x=>x.classList.toggle('active',x===b));
+}));
+
+/* Pilihan Jenis Transaksi: Pemasukan / Pengeluaran dengan animasi tombol yang sama */
+function setTxType(txType){
+  $('type').value=txType;
+  document.querySelectorAll('[data-tx-type]').forEach(b=>{
+    b.classList.toggle('active',b.dataset.txType===txType);
+  });
+}
+document.querySelectorAll('[data-tx-type]').forEach(b=>b.addEventListener('click',()=>{
+  setTxType(b.dataset.txType);
+}));
+
+function syncEditPeriod(period){
+  editPeriod=period;
+  document.querySelectorAll('[data-edit-period]').forEach(x=>x.classList.toggle('active',x.dataset.editPeriod===period));
+}
+document.querySelectorAll('[data-edit-period]').forEach(b=>b.addEventListener('click',()=>{
+  syncEditPeriod(b.dataset.editPeriod);
+}));
+
+function save(){
+  try{localStorage.setItem('kelolaDompetku',JSON.stringify(state));}catch(err){}
+  render();
+}
+function weekStart(dateStr){
+  const [y,m,day]=dateStr.split('-').map(Number);
+  const d=new Date(y,(m||1)-1,day||1);
+  const offset=(d.getDay()+6)%7;
+  d.setDate(d.getDate()-offset);
+  return formatLocalDate(d);
+}
+function isCurrent(dateStr){
+  if(!dateStr)return false;
+  const now=today();
+  if(state.period==='bulanan')return dateStr.slice(0,7)===now.slice(0,7);
+  return weekStart(dateStr)===weekStart(now);
+}
+function totals(list){return list.reduce((a,t)=>{a[t.type]+=t.amount;return a},{income:0,expense:0})}
+
+function renderChartAndAdvice(all, current, sum){
+  const svg=$('trendChart');
+  const badgesEl=$('trendBadges');
+  const adviceEl=$('adviceBox');
+
+  const buckets=[];
+  const now=new Date();
+  if(state.period==='bulanan'){
+    $('chartSubtitle').textContent='Tren 6 bulan terakhir';
+    for(let i=5;i>=0;i--){
+      const d=new Date(now.getFullYear(),now.getMonth()-i,1);
+      const key=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+      const label=d.toLocaleDateString('id-ID',{month:'short'});
+      buckets.push({key,label,income:0,expense:0});
+    }
+    all.forEach(t=>{
+      if(!t.date)return;
+      const b=buckets.find(x=>x.key===t.date.slice(0,7));
+      if(b)b[t.type]+=t.amount;
+    });
+  }else{
+    $('chartSubtitle').textContent='Tren 7 hari terakhir';
+    for(let i=6;i>=0;i--){
+      const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i);
+      const key=formatLocalDate(d);
+      const label=d.toLocaleDateString('id-ID',{day:'numeric',month:'short'});
+      buckets.push({key,label,income:0,expense:0});
+    }
+    all.forEach(t=>{
+      if(!t.date)return;
+      const b=buckets.find(x=>x.key===t.date);
+      if(b)b[t.type]+=t.amount;
+    });
+  }
+
+  const W=600,H=185,padL=24,padR=24,padT=20,padB=32;
+  const plotW=W-padL-padR,plotH=H-padT-padB;
+  const maxVal=Math.max(10000,...buckets.map(b=>Math.max(b.income,b.expense)));
+  const stepX=buckets.length>1?plotW/(buckets.length-1):plotW;
+
+  const pt=(idx,val)=>{
+    const x=padL+idx*stepX;
+    const y=padT+plotH-(val/maxVal)*plotH;
+    return [x,y];
+  };
+
+  let gridLines='';
+  for(let g=0;g<=3;g++){
+    const gy=padT+(plotH/3)*g;
+    gridLines+=`<line x1="${padL}" y1="${gy}" x2="${W-padR}" y2="${gy}" stroke="#dde7e2" stroke-dasharray="4 4" stroke-width="1"/>`;
+  }
+
+  const incPts=buckets.map((b,i)=>pt(i,b.income));
+  const expPts=buckets.map((b,i)=>pt(i,b.expense));
+  const toPath=pts=>pts.map((p,i)=>(i===0?'M':'L')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+  const toArea=pts=>`${toPath(pts)} L${pts[pts.length-1][0].toFixed(1)},${padT+plotH} L${pts[0][0].toFixed(1)},${padT+plotH} Z`;
+
+  let labels='',dots='';
+  buckets.forEach((b,i)=>{
+    const [ix,iy]=incPts[i];
+    const [ex,ey]=expPts[i];
+    labels+=`<text x="${ix.toFixed(1)}" y="${H-10}" text-anchor="middle" font-size="11" fill="#71817c" font-family="system-ui,sans-serif">${b.label}</text>`;
+    dots+=`<circle cx="${ix.toFixed(1)}" cy="${iy.toFixed(1)}" r="4.5" fill="#176b55" stroke="#fff" stroke-width="2"/>`;
+    dots+=`<circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="4.5" fill="#c94d4d" stroke="#fff" stroke-width="2"/>`;
+  });
+
+  svg.innerHTML=`
+    <defs>
+      <linearGradient id="incGrad" x1="0" y1="0" x2="0
