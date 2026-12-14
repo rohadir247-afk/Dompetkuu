@@ -56,7 +56,6 @@ input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px #176b551
 .period button{flex:1}
 .period button.active{background:var(--green);color:white;box-shadow:0 4px 12px #176b5528}
 
-/* Tombol pilihan Pemasukan / Pengeluaran dengan animasi */
 .tx-type-group{display:flex;gap:8px}
 .tx-type-group button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px}
 .tx-type-group button[data-tx-type="income"].active{
@@ -69,19 +68,17 @@ input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px #176b551
   background:var(--red);color:white;box-shadow:0 4px 12px #c94d4d2e
 }
 
-/* Kartu Diagram & Saran Keuangan */
 .chart-card{margin-top:14px}
 .chart-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:10px}
 .legend-item{display:inline-flex;align-items:center;gap:6px;font-weight:600}
 .legend-dot{width:10px;height:10px;border-radius:50%}
 .chart-wrap{width:100%;overflow:hidden;background:var(--bg);border-radius:14px;padding:12px 10px 6px;border:1px solid var(--line)}
-.chart-wrap svg{width:100%;height:175px;display:block}
+.chart-wrap svg{width:100%;height:185px;display:block}
 .trend-badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .badge{font-size:12px;font-weight:650;padding:5px 10px;border-radius:999px;background:var(--bg);color:var(--ink)}
 .badge.up-good,.badge.down-good{background:var(--mint);color:var(--green)}
 .badge.up-bad,.badge.down-bad{background:var(--red-bg);color:var(--red)}
 
-/* Kotak Saran Pengeluaran */
 .advice-box{
   margin-top:12px;padding:13px 14px;border-radius:14px;border:1px solid var(--line);
   background:var(--mint);color:var(--ink);transition:all .28s ease;
@@ -98,7 +95,6 @@ input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px #176b551
 .advice-tips{margin:8px 0 0;padding-left:18px;font-size:13px;color:var(--ink)}
 .advice-tips li{margin-bottom:3px}
 
-/* Animasi item riwayat masuk & keluar (hapus) */
 .transaction{
   display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);
   max-height:140px;overflow:hidden;
@@ -129,7 +125,6 @@ input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px #176b551
 .hidden{display:none!important}
 .setup{max-width:520px;margin:25px auto}
 
-/* Modal Umum (Ubah Pengaturan & Konfirmasi Hapus Riwayat) */
 .modal-backdrop{
   position:fixed;inset:0;background:rgba(18,60,53,.42);backdrop-filter:blur(2px);
   display:grid;place-items:center;padding:16px;z-index:100;
@@ -162,7 +157,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:5px 0 25px}
 <h2>Atur saldo awal</h2>
 <p class="muted">Masukkan jumlah uang yang kamu miliki sekarang, lalu pilih periode pengelolaan.</p>
 <form id="setupForm">
-<div class="field"><label for="initial">Nominal uang saat ini (Rp)</label><input id="initial" type="text" inputmode="numeric" autocomplete="off" placeholder="Contoh: 500.000" required></div>
+<div class="field"><label for="initial">Nominal uang saat ini (Rp)</label><input id="initial" type="text" inputmode="numeric" autocomplete="off" placeholder="Contoh: 5.000" required></div>
 <div class="field"><label>Periode pengelolaan</label><div class="period"><button type="button" class="btn secondary active" data-period="mingguan">Per Minggu</button><button type="button" class="btn secondary" data-period="bulanan">Per Bulan</button></div></div>
 <button class="btn full" type="submit">Mulai Kelola Uang</button>
 </form>
@@ -175,7 +170,6 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:5px 0 25px}
 <div class="stats"><div class="stat"><span>Total pemasukan periode ini</span><b class="income" id="income">Rp0</b></div><div class="stat"><span>Total pengeluaran periode ini</span><b class="expense" id="expense">Rp0</b></div></div>
 </div>
 
-<!-- Diagram Tren Pemasukan & Pengeluaran + Saran Hemat -->
 <section class="card chart-card">
   <div class="topline" style="margin-bottom:8px">
     <h2 style="margin:0">Diagram Arus Keuangan</h2>
@@ -205,7 +199,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:5px 0 25px}
   </div>
 </div>
 <div class="field"><label for="description">Keterangan</label><input id="description" maxlength="60" placeholder="Contoh: Uang saku, makan" required></div>
-<div class="field"><label for="amount">Nominal (Rp)</label><input id="amount" type="text" inputmode="numeric" autocomplete="off" placeholder="Contoh: 20.000" required></div>
+<div class="field"><label for="amount">Nominal (Rp)</label><input id="amount" type="text" inputmode="numeric" autocomplete="off" placeholder="Contoh: 4.500" required></div>
 <div class="field"><label for="date">Tanggal</label><input id="date" type="date" required></div>
 <button class="btn full" type="submit">Simpan transaksi</button>
 </form>
@@ -227,7 +221,6 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:5px 0 25px}
 <footer>Data tersimpan di browser/perangkat ini. Hapus data browser dapat menghilangkan catatan.</footer>
 </main>
 
-<!-- Modal Ubah Pengaturan -->
 <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal-card">
     <div class="topline" style="margin-bottom:8px">
@@ -235,7 +228,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:5px 0 25px}
       <button type="button" id="closeModal" class="btn secondary" style="padding:6px 11px">Tutup</button>
     </div>
     <form id="editForm">
-      <div class="field"><label for="editInitial">Saldo awal baru (Rp)</label><input id="editInitial" type="text" inputmode="numeric" autocomplete="off" placeholder="Contoh: 500.000" required></div>
+      <div class="field"><label for="editInitial">Saldo awal baru (Rp)</label><input id="editInitial" type="text" inputmode="numeric" autocomplete="off" placeholder="Contoh: 5.000" required></div>
       <div class="field">
         <label>Periode pengelolaan</label>
         <div class="period">
@@ -248,7 +241,6 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:5px 0 25px}
   </div>
 </div>
 
-<!-- Modal Konfirmasi Hapus Riwayat (animasi masuk & keluar sama) -->
 <div id="deleteModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
   <div class="modal-card">
     <div class="topline" style="margin-bottom:6px">
@@ -329,13 +321,11 @@ let editPeriod='mingguan';
 let pendingDeleteAction=null;
 $('date').value=today();
 
-/* Pilihan Periode Awal */
 document.querySelectorAll('[data-period]').forEach(b=>b.addEventListener('click',()=>{
   chosenPeriod=b.dataset.period;
   document.querySelectorAll('[data-period]').forEach(x=>x.classList.toggle('active',x===b));
 }));
 
-/* Pilihan Jenis Transaksi: Pemasukan / Pengeluaran dengan animasi tombol yang sama */
 function setTxType(txType){
   $('type').value=txType;
   document.querySelectorAll('[data-tx-type]').forEach(b=>{
@@ -354,9 +344,9 @@ document.querySelectorAll('[data-edit-period]').forEach(b=>b.addEventListener('c
   syncEditPeriod(b.dataset.editPeriod);
 }));
 
-function save(){
+function save(bumpBalance=false){
   try{localStorage.setItem('kelolaDompetku',JSON.stringify(state));}catch(err){}
-  render();
+  render(bumpBalance);
 }
 function weekStart(dateStr){
   const [y,m,day]=dateStr.split('-').map(Number);
@@ -441,4 +431,15 @@ function renderChartAndAdvice(all, current, sum){
 
   svg.innerHTML=`
     <defs>
-      <linearGradient id="incGrad" x1="0" y1="0" x2="0
+      <linearGradient id="incGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#176b55" stop-opacity=".22"/>
+        <stop offset="100%" stop-color="#176b55" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="expGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#c94d4d" stop-opacity=".2"/>
+        <stop offset="100%" stop-color="#c94d4d" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    ${gridLines}
+    <path d="${toArea(incPts)}" fill="url(#incGrad)"/>
+    <path d="$
